@@ -16,7 +16,7 @@ domains complete (`metadata`, `instance-data`, `kubernetes`). Neither follows a 
 `/ping-check` refuses every host.
 
 This repository builds `ghcr.io/lemonfiber/dashy`. You do not run it yourself:
-[`plugin-dashy`](https://github.com/lemonfiber/plugin-dashy) runs it as the upstream its
+[`lemonfiber-plugins/dashy`](https://github.com/lemonfiber-plugins/dashy) runs it as the upstream its
 adapter speaks lemonfiber's `dashboard.show` contract for, and pins it by digest.
 
 ## What is here
@@ -26,15 +26,15 @@ adapter speaks lemonfiber's `dashboard.show` contract for, and pins it by digest
 | `Dockerfile` | The image, from Dashy's own pinned by digest |
 | `dashy.patch` | The change to Dashy's server, applied with `patch --forward` in a build stage, so a Dashy whose code it no longer fits fails the build |
 
-The page it starts with is `plugin-dashy`'s, under `config/dashy/` there, written into
+The page it starts with is `lemonfiber-plugins/dashy`'s, under `config/dashy/` there, written into
 its configuration directory when lemonfiber installs it.
 
 ## How it is published
 
 Every commit on `main` that changes what the image is built from builds `linux/amd64`
-and `linux/arm64` under one index, tagged `main-<commit>`, and moves `plugin-dashy`'s pin
+and `linux/arm64` under one index, tagged `main-<commit>`, and moves `lemonfiber-plugins/dashy`'s pin
 to it on a pull request there. The release train never tags this repository:
-`plugin-dashy`'s release pins the image its `main` holds. The specification has the
+`lemonfiber-plugins/dashy`'s release pins the image its `main` holds. The specification has the
 details: [`30-repos/lemonfiber-dashy.md`](https://github.com/lemonfiber/spec/blob/main/30-repos/lemonfiber-dashy.md).
 
 ## Contributing and security

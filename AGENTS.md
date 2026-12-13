@@ -9,7 +9,7 @@
 
 ## What this repo is
 
-The image of the offered dashboard: `ghcr.io/lemonfiber/dashy`, which `plugin-dashy` runs
+The image of the offered dashboard: `ghcr.io/lemonfiber/dashy`, which `lemonfiber-plugins/dashy` runs
 as its upstream (`OPS-R93`). See the spec:
 [`30-repos/lemonfiber-dashy.md`](https://github.com/lemonfiber/spec/blob/main/30-repos/lemonfiber-dashy.md).
 
@@ -27,9 +27,9 @@ as its upstream (`OPS-R93`). See the spec:
 - **The patch is applied with `patch --forward` in a build stage.** A Dashy bump whose
   code the patch no longer fits fails the build: refresh the patch against the new
   release's files, never loosen the apply.
-- **Saving the page is refused by the page itself.** The `conf.yml` `plugin-dashy`'s
+- **Saving the page is refused by the page itself.** The `conf.yml` `lemonfiber-plugins/dashy`'s
   adapter writes sets `appConfig.preventWriteToDisk`, and Dashy's REST API stays off.
 - **Every base image is pinned by tag and digest** (ADR-0025).
-- **The manifest is `plugin-dashy`'s.** Its posture, its starting files and its
+- **The manifest is `lemonfiber-plugins/dashy`'s.** Its posture, its starting files and its
   recordings live there, and a change here is proved against that manifest's `main`.
 - **No Python here.** Every check is spec's shared workflows'.
