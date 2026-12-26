@@ -1,7 +1,8 @@
 # Dashy, with its server's outbound endpoints held to the addresses its page names, its
-# ping and its version checks removed, and no theme of its page drawn from another host:
-# dashy.patch, applied with patch --forward, and outside.sh, which edits the built page,
-# fail this build wherever Dashy's code no longer fits them.
+# ping and its version checks removed, no theme of its page drawn from another host, and
+# its system information answered as its widget reads it: dashy.patch, applied with patch
+# --forward, and outside.sh, which edits the built page, fail this build wherever Dashy's
+# code no longer fits them, and so does the grep where the widget reads something else.
 
 FROM ghcr.io/lissy93/dashy:4.10.4@sha256:81813f4ed4fc18dd57e2e28658c0c7224177dfba976bfcdb276f353f497ee2e3 AS upstream
 
@@ -13,6 +14,7 @@ COPY --from=upstream /app/dist /app/dist
 COPY dashy.patch outside.sh /
 WORKDIR /app
 RUN patch -p1 --forward --no-backup-if-mismatch < /dashy.patch
+RUN grep -rqF 'data.success||this.error(' dist/assets && grep -rqF 'parseInt(e.memory.freePercent,10)' dist/assets
 RUN sh /outside.sh /app
 
 FROM ghcr.io/lissy93/dashy:4.10.4@sha256:81813f4ed4fc18dd57e2e28658c0c7224177dfba976bfcdb276f353f497ee2e3
