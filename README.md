@@ -15,6 +15,13 @@ other `ip6-` names), a container's id, or a metadata or cluster name a host's se
 domains complete (`metadata`, `instance-data`, `kubernetes`). Neither follows a redirect.
 `/ping-check` refuses every host.
 
+Dashy's own image also asks `raw.githubusercontent.com` for Dashy's latest version each
+time its server starts and whenever the page's debug panel opens, and seven of the page's
+themes fetch a background or a script from another host. Here neither check is made, those
+themes draw a plain background, and the server asks no host its page does not name. The
+page a browser draws still fetches each icon `conf.yml` names from an icon set,
+`hl-` or `mdi-`, from `cdn.jsdelivr.net`.
+
 This repository builds `ghcr.io/lemonfiber/dashy`. You do not run it yourself:
 [`lemonfiber-plugins/dashy`](https://github.com/lemonfiber-plugins/dashy) runs it as the upstream its
 adapter speaks lemonfiber's `dashboard.show` contract for, and pins it by digest.
@@ -25,6 +32,7 @@ adapter speaks lemonfiber's `dashboard.show` contract for, and pins it by digest
 | --- | --- |
 | `Dockerfile` | The image, from Dashy's own pinned by digest |
 | `dashy.patch` | The change to Dashy's server, applied with `patch --forward` in a build stage, so a Dashy whose code it no longer fits fails the build |
+| `outside.sh` | The change to Dashy's built page, run in the same stage, which fails the build where the page or the server names an outside request it does not know |
 
 The page it starts with is `lemonfiber-plugins/dashy`'s, under `config/dashy/` there, written into
 its configuration directory when lemonfiber installs it.
