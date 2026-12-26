@@ -264,3 +264,15 @@
    // Make the request, and respond with result
    const send = (status, body) => {
      if (res.headersSent) return;
+--- a/services/app.js
++++ b/services/app.js
+@@ -20,9 +20,6 @@
+ 
+ /* Import NPM dependencies */
+ const yaml = require('./utils/yaml');
+-
+-/* Kick of some basic checks */
+-require('./utils/update-checker'); // Checks if there are any updates available, prints message
+ 
+ let config = require('./utils/config-validator'); // Validate config file and load result
+ 

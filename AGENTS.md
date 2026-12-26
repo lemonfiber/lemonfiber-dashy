@@ -24,6 +24,11 @@ as its upstream (`OPS-R93`). See the spec:
   accepted statuses or redirect count; `/cors-proxy` forwards a GET alone, with no
   caller's headers or body and no `Access-Control-Allow-*` answer. Neither follows a
   redirect, and `/ping-check` refuses every host. Nothing here widens that.
+- **Neither the server nor the page asks a host outside on its own.** `dashy.patch`
+  drops the server's version check, and `outside.sh` turns off the page's, and the
+  scripts and backgrounds its themes fetch. `outside.sh` fails the build where Dashy no
+  longer holds what it edits, or where a stylesheet, a version check or a file of the
+  server names a host it does not know: read what is new there before adding to its list.
 - **The patch is applied with `patch --forward` in a build stage.** A Dashy bump whose
   code the patch no longer fits fails the build: refresh the patch against the new
   release's files, never loosen the apply.
