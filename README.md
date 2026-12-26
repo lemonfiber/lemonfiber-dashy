@@ -22,6 +22,10 @@ themes draw a plain background, and the server asks no host its page does not na
 page a browser draws still fetches each icon `conf.yml` names from an icon set,
 `hl-` or `mdi-`, from `cdn.jsdelivr.net`.
 
+Dashy's own `/system-info` answers without the `success` its system information widget looks
+for and with the free memory as a fraction where the widget reads a percentage, so the
+widget shows an error and no memory free. Here it answers both as the widget reads them.
+
 This repository builds `ghcr.io/lemonfiber/dashy`. You do not run it yourself:
 [`lemonfiber-plugins/dashy`](https://github.com/lemonfiber-plugins/dashy) runs it as the upstream its
 adapter speaks lemonfiber's `dashboard.show` contract for, and pins it by digest.
@@ -31,7 +35,7 @@ adapter speaks lemonfiber's `dashboard.show` contract for, and pins it by digest
 | Path | What it is |
 | --- | --- |
 | `Dockerfile` | The image, from Dashy's own pinned by digest |
-| `dashy.patch` | The change to Dashy's server, applied with `patch --forward` in a build stage, so a Dashy whose code it no longer fits fails the build |
+| `dashy.patch` | The changes to Dashy's server, applied with `patch --forward` in a build stage, so a Dashy whose code it no longer fits fails the build |
 | `outside.sh` | The change to Dashy's built page, run in the same stage, which fails the build where the page or the server names an outside request it does not know |
 
 The page it starts with is `lemonfiber-plugins/dashy`'s, under `config/dashy/` there, written into

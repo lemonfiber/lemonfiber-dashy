@@ -12,9 +12,12 @@ fail() {
 
 # swap <what> <basic regular expression> <replacement>, found once in the page's scripts
 swap() {
-  found=$(find dist/assets -name '*.js' -exec grep -oh -- "$2" {} + | wc -l)
-  [ "$found" -eq 1 ] || fail "$1 is in the page $found times, not once"
-  find dist/assets -name '*.js' -exec sed -i "s~$2~$3~" {} +
+  what=$1
+  pattern=$2
+  replacement=$3
+  found=$(find dist/assets -name '*.js' -exec grep -oh -- "$pattern" {} + | wc -l)
+  [ "$found" -eq 1 ] || fail "$what is in the page $found times, not once"
+  find dist/assets -name '*.js' -exec sed -i "s~$pattern~$replacement~" {} +
 }
 
 swap 'the version check of the debug panel' \
