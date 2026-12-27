@@ -18,9 +18,12 @@ domains complete (`metadata`, `instance-data`, `kubernetes`). Neither follows a 
 Dashy's own image also asks `raw.githubusercontent.com` for Dashy's latest version each
 time its server starts and whenever the page's debug panel opens, and seven of the page's
 themes fetch a background or a script from another host. Here neither check is made, those
-themes draw a plain background, and the server asks no host its page does not name. The
-page a browser draws still fetches each icon `conf.yml` names from an icon set,
-`hl-` or `mdi-`, from `cdn.jsdelivr.net`.
+themes draw a plain background, and the server asks no host its page does not name.
+
+The page lemonfiber writes names each icon as a PNG in `/app/public/item-icons`, the folder
+lemonfiber mounts its pictures at, so a browser that draws it asks no other host for one. A
+`conf.yml` written by hand may name an icon from an icon set, `hl-` or `mdi-`, and then each
+browser that opens the page fetches it from `cdn.jsdelivr.net`.
 
 Dashy's own `/system-info` answers without the `success` its system information widget looks
 for and with the free memory as a fraction where the widget reads a percentage, so the
