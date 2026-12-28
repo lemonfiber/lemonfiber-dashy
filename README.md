@@ -13,6 +13,9 @@ Each address is on a host that is one label of a service's name on the stack's n
 never a name the container's own hosts file holds (`localhost`, `ip6-localhost` and the
 other `ip6-` names), a container's id, or a metadata or cluster name a host's search
 domains complete (`metadata`, `instance-data`, `kubernetes`). Neither follows a redirect.
+A status check reads the first answer: a status of 200 to 399, or 401 or 403, which refuse a
+caller that has not signed in, is up, as lemonfiber reads a service's health, and any other
+status, or no answer in time, is down.
 `/ping-check` refuses every host.
 
 Dashy's own image also asks `raw.githubusercontent.com` for Dashy's latest version each

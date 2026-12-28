@@ -24,6 +24,8 @@ as its upstream (`OPS-R93`). See the spec:
   accepted statuses or redirect count; `/cors-proxy` forwards a GET alone, with no
   caller's headers or body and no `Access-Control-Allow-*` answer. Neither follows a
   redirect, and `/ping-check` refuses every host. Nothing here widens that.
+- **A status check reads the first answer up by `ARCH-R432`'s statuses**: 200 to 399, 401 and
+  403. `status-check.test.js` holds each boundary while the image is built.
 - **Neither the server nor the page asks a host outside on its own.** `dashy.patch`
   drops the server's version check, and `outside.sh` turns off the page's, and the
   scripts and backgrounds its themes fetch. `outside.sh` fails the build where Dashy no

@@ -57,12 +57,10 @@
  // List of hosts to disallow by default, for cloud instances
  // Covers AWS, Azure, GCP, DO, Hetzner, Oracle, etc on IPv4/6
  const BLOCKED_HOSTS = new Set([
-@@ -49,8 +98,26 @@
-     };
-   }
+@@ -51,6 +100,24 @@
    return { ok: true };
-+};
-+
+ };
+ 
 +const validateNamed = (kinds) => (raw, asked) => {
 +  const verdict = validateTargetUrl(raw);
 +  if (!verdict.ok) return verdict;
@@ -73,8 +71,8 @@
 +  const named = namedByThePage();
 +  if (kinds.some((kind) => named[kind].has(href))) return { ok: true };
 +  return { ok: false, status: 403, error: 'Target-URL is not an address this dashboard names' };
- };
- 
++};
++
 +const validateCheckUrl = validateNamed(['checks']);
 +
 +const validateWidgetUrl = validateNamed(['widgets']);
@@ -84,7 +82,23 @@
  class RequestError extends Error {
    constructor(message, {
      response, code, errno, timeout,
-@@ -117,7 +184,7 @@
+@@ -87,6 +154,7 @@
+  * @param {*} [config.data] - Request body (object will be JSON-stringified)
+  * @param {number} [config.maxRedirects=5]
+  * @param {number} [config.timeout=0] - Request timeout in ms (0 = no timeout)
++ * @param {boolean} [config.firstAnswer=false] - Resolve the first answer, whatever its status
+  * @param {Object} [config.httpsAgent] - Options for https.Agent (e.g. { rejectUnauthorized })
+  * @returns {Promise<{data, status, statusText, headers, request}>}
+  */
+@@ -103,6 +171,7 @@
+     ignoreResponseBody = false,
+     httpsAgent,
+     validateUrl,
++    firstAnswer = false,
+   } = config;
+ 
+   return new Promise((resolve, reject) => {
+@@ -117,7 +186,7 @@
  
        // Re-apply the host policy on every hop, so redirects can't reach a blocked host
        if (validateUrl) {
@@ -93,7 +107,25 @@
          if (verdict && verdict.ok === false) {
            reject(new RequestError(verdict.error, { code: 'EBLOCKED' }));
            return;
-@@ -289,4 +356,6 @@
+@@ -164,7 +233,7 @@
+ 
+       const req = transport.request(reqOptions, (res) => {
+         // Handle redirects
+-        if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
++        if (!firstAnswer && [301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
+           // Drain the response body to free the socket
+           res.resume();
+           if (redirectsLeft <= 0) {
+@@ -193,7 +262,7 @@
+             enumerable: false,
+           });
+ 
+-          if (res.statusCode >= 200 && res.statusCode < 300) {
++          if (firstAnswer || (res.statusCode >= 200 && res.statusCode < 300)) {
+             resolve(response);
+           } else {
+             reject(new RequestError(
+@@ -289,4 +358,6 @@
  
  module.exports = request;
  module.exports.RequestError = RequestError;
@@ -145,16 +177,41 @@
  };
 --- a/services/endpoints/status-check.js
 +++ b/services/endpoints/status-check.js
-@@ -5,7 +5,7 @@
+@@ -5,15 +5,11 @@
   */
  const request = require('../utils/request');
  
 -const { validateTargetUrl } = request;
 +const { validateCheckUrl } = request;
  
- /* Determines if successful from the HTTP response code */
- const getResponseType = (code, validCodes) => {
-@@ -42,7 +42,7 @@
+-/* Determines if successful from the HTTP response code */
+-const getResponseType = (code, validCodes) => {
+-  if (validCodes && String(validCodes).includes(String(code))) return true;
+-  if (Number.isNaN(code)) return false;
+-  const numericCode = parseInt(code, 10);
+-  return (numericCode >= 200 && numericCode <= 302);
+-};
++/* Determines if successful from the HTTP response code: an answer that is not an error, or
++   one refusing a caller that has not signed in */
++const getResponseType = (code) => (code >= 200 && code <= 399) || code === 401 || code === 403;
+ 
+ /* Makes human-readable response text for successful check */
+ const makeMessageText = (data) => `${data.successStatus ? '✅' : '⚠️'} `
+@@ -30,24 +26,22 @@
+ 
+ /* Kicks of a HTTP request, then formats and renders results */
+ const makeRequest = (url, options, render) => {
+-  const {
+-    headers, enableInsecure, acceptCodes, maxRedirects,
+-  } = options;
+-  const validCodes = acceptCodes && acceptCodes !== 'null' ? acceptCodes : null;
++  const { headers, enableInsecure } = options;
+   const startTime = new Date();
+   request({
+     url,
+     headers,
+-    maxRedirects,
++    firstAnswer: true,
      timeout: 10000,
      ignoreResponseBody: true,
      httpsAgent: { rejectUnauthorized: !enableInsecure },
@@ -163,7 +220,42 @@
    })
      .then((response) => {
        const statusCode = response.status;
-@@ -106,16 +106,12 @@
+       const { statusText } = response;
+-      const successStatus = getResponseType(statusCode, validCodes);
++      const successStatus = getResponseType(statusCode);
++      if (!successStatus) return { successStatus, message: makeErrorMessage2(response) };
+       const serverName = response.request && response.request.socket
+         ? response.request.socket.servername : undefined;
+       const timeTaken = (new Date() - startTime);
+@@ -57,25 +51,8 @@
+       results.message = makeMessageText(results);
+       return results;
+     })
+-    .catch((error) => {
+-      const response = error ? (error.response || {}) : {};
+-      const returnCode = response.status || response.code;
+-      if (validCodes && String(validCodes).includes(returnCode)) { // Success overridden by user
+-        const results = {
+-          successStatus: getResponseType(returnCode, validCodes),
+-          statusCode: returnCode,
+-          statusText: response.statusText,
+-          timeTaken: (new Date() - startTime),
+-        };
+-        results.message = makeMessageText(results);
+-        return results;
+-      } else { // Request failed
+-        return {
+-          successStatus: false,
+-          message: error.response ? makeErrorMessage2(error.response) : makeErrorMessage(error),
+-        };
+-      }
+-    }).then((results) => {
++    .catch((error) => ({ successStatus: false, message: makeErrorMessage(error) }))
++    .then((results) => {
+       // Request completed (either successfully, or failed) - render results
+       render(JSON.stringify(results));
+     });
+@@ -106,17 +83,11 @@
      // Read the query params from req.url, ignoring its leading path and '?'
      const params = new URLSearchParams(paramStr.slice(paramStr.indexOf('?') + 1));
      const url = params.get('url') || '';
@@ -175,12 +267,13 @@
        immediateError(render);
        return;
      }
-     const options = {
+-    const options = {
 -      headers, enableInsecure, acceptCodes, maxRedirects,
-+      headers: {}, enableInsecure: false, acceptCodes: null, maxRedirects: 5,
-     };
+-    };
++    const options = { headers: {}, enableInsecure: false };
      makeRequest(url, options, render);
    }
+ };
 --- a/services/endpoints/cors-proxy.js
 +++ b/services/endpoints/cors-proxy.js
 @@ -5,7 +5,7 @@
@@ -266,16 +359,16 @@
      if (res.headersSent) return;
 --- a/services/app.js
 +++ b/services/app.js
-@@ -20,9 +20,6 @@
- 
+@@ -21,9 +21,6 @@
  /* Import NPM dependencies */
  const yaml = require('./utils/yaml');
--
+ 
 -/* Kick of some basic checks */
 -require('./utils/update-checker'); // Checks if there are any updates available, prints message
- 
+-
  let config = require('./utils/config-validator'); // Validate config file and load result
  
+ /* Include route handlers for API endpoints */
 --- a/services/endpoints/system-info.js
 +++ b/services/endpoints/system-info.js
 @@ -14,11 +14,11 @@
