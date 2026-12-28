@@ -17,7 +17,13 @@ RUN patch -p1 --forward --no-backup-if-mismatch < /dashy.patch
 RUN grep -rqF 'data.success||this.error(' dist/assets && grep -rqF 'parseInt(e.memory.freePercent,10)' dist/assets
 RUN sh /outside.sh /app
 
-FROM ghcr.io/lissy93/dashy:4.10.4@sha256:81813f4ed4fc18dd57e2e28658c0c7224177dfba976bfcdb276f353f497ee2e3
+FROM upstream AS checked
+USER root
 COPY --from=patched /app/services /app/services
+COPY status-check.test.js /tmp/
+RUN node --test /tmp/status-check.test.js
+
+FROM ghcr.io/lissy93/dashy:4.10.4@sha256:81813f4ed4fc18dd57e2e28658c0c7224177dfba976bfcdb276f353f497ee2e3
+COPY --from=checked /app/services /app/services
 COPY --from=patched /app/dist /app/dist
 USER 1000:1000

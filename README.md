@@ -13,14 +13,20 @@ Each address is on a host that is one label of a service's name on the stack's n
 never a name the container's own hosts file holds (`localhost`, `ip6-localhost` and the
 other `ip6-` names), a container's id, or a metadata or cluster name a host's search
 domains complete (`metadata`, `instance-data`, `kubernetes`). Neither follows a redirect.
+A status check reads the first answer: a status of 200 to 399, or 401 or 403, which refuse a
+caller that has not signed in, is up, as lemonfiber reads a service's health, and any other
+status, or no answer in time, is down.
 `/ping-check` refuses every host.
 
 Dashy's own image also asks `raw.githubusercontent.com` for Dashy's latest version each
 time its server starts and whenever the page's debug panel opens, and seven of the page's
 themes fetch a background or a script from another host. Here neither check is made, those
-themes draw a plain background, and the server asks no host its page does not name. The
-page a browser draws still fetches each icon `conf.yml` names from an icon set,
-`hl-` or `mdi-`, from `cdn.jsdelivr.net`.
+themes draw a plain background, and the server asks no host its page does not name.
+
+The page lemonfiber writes names each icon as a PNG in `/app/public/item-icons`, the folder
+lemonfiber mounts its pictures at, so a browser that draws it asks no other host for one. A
+`conf.yml` written by hand may name an icon from an icon set, `hl-` or `mdi-`, and then each
+browser that opens the page fetches it from `cdn.jsdelivr.net`.
 
 Dashy's own `/system-info` answers without the `success` its system information widget looks
 for and with the free memory as a fraction where the widget reads a percentage, so the
