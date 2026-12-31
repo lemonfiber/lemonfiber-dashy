@@ -8,9 +8,11 @@
 #
 # The share here is what the image changes in Dashy itself, held while it is built. The
 # page Dashy shows is lemonfiber-plugins/dashy's.
+# The build checks every stylesheet for a host outside, and the page's scripts only for the
+# requests outside.sh takes out; loading the page in a browser is the core's test.
 
 requirement = [
-  { id = "ARCH-R432", state = "done", evidence = ["dashy.patch", "Dockerfile", "status-check.test.js"] },
-  { id = "ARCH-R434", state = "done", evidence = ["dashy.patch", "Dockerfile", "status-check.test.js"] },
-  { id = "ARCH-R993", state = "done", evidence = ["outside.sh", "Dockerfile"] },
+  { id = "ARCH-R432", state = "done", evidence = ["dashy.patch", "Dockerfile", "status-check.test.js", ".github/workflows/image.yml"] },
+  { id = "ARCH-R434", state = "done", evidence = ["dashy.patch", "Dockerfile", "status-check.test.js", ".github/workflows/image.yml"] },
+  { id = "ARCH-R993", state = "done", evidence = ["outside.sh", "Dockerfile", ".github/workflows/image.yml"] },
 ]

@@ -43,6 +43,7 @@ adapter speaks lemonfiber's `dashboard.show` contract for, and pins it by digest
 | `Dockerfile` | The image, from Dashy's own pinned by digest |
 | `dashy.patch` | The changes to Dashy's server, applied with `patch --forward` in a build stage, so a Dashy whose code it no longer fits fails the build |
 | `outside.sh` | The change to Dashy's built page, run in the same stage, which fails the build where the page or the server names an outside request it does not know |
+| `status.toml` | What this repository holds of each requirement, and what shows it |
 
 The page it starts with is `lemonfiber-plugins/dashy`'s, under `config/dashy/` there, written into
 its configuration directory when lemonfiber installs it.
