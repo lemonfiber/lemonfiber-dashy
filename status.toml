@@ -1,0 +1,16 @@
+# What this repository implements, one row per requirement (OPS-R74).
+#
+# `done` means this repository's share of the requirement is finished, `partial` that
+# its share is started and not finished, `open` that nothing here meets it yet. A
+# requirement is met only where a searched repository records it `done` and none
+# records it `partial` or `open` (ADR-0065). The release gate reads this file; a change
+# to whether a requirement is met changes its row.
+#
+# The share here is what the image changes in Dashy itself, held while it is built. The
+# page Dashy shows is lemonfiber-plugins/dashy's.
+
+requirement = [
+  { id = "ARCH-R432", state = "done", evidence = ["dashy.patch", "Dockerfile", "status-check.test.js"] },
+  { id = "ARCH-R434", state = "done", evidence = ["dashy.patch", "Dockerfile", "status-check.test.js"] },
+  { id = "ARCH-R993", state = "done", evidence = ["outside.sh", "Dockerfile"] },
+]
