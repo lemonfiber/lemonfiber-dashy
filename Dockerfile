@@ -6,7 +6,7 @@
 
 FROM ghcr.io/lissy93/dashy:4.10.4@sha256:81813f4ed4fc18dd57e2e28658c0c7224177dfba976bfcdb276f353f497ee2e3 AS upstream
 
-FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS patched
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS patched
 RUN apk add --no-cache patch
 COPY --from=upstream /app/server.js /app/server.js
 COPY --from=upstream /app/services /app/services
