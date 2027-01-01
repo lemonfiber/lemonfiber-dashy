@@ -4,7 +4,7 @@
 # --forward, and outside.sh, which edits the built page, fail this build wherever Dashy's
 # code no longer fits them, and so does the grep where the widget reads something else.
 
-FROM ghcr.io/lissy93/dashy:4.10.4@sha256:81813f4ed4fc18dd57e2e28658c0c7224177dfba976bfcdb276f353f497ee2e3 AS upstream
+FROM ghcr.io/lissy93/dashy:4.11.0@sha256:aa0fbcc63a3158f9a0ed52e312691e98f224d819312fe85637c1456a42c33100 AS upstream
 
 FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS patched
 RUN apk add --no-cache patch
@@ -23,7 +23,7 @@ COPY --from=patched /app/services /app/services
 COPY status-check.test.js /tmp/
 RUN node --test /tmp/status-check.test.js
 
-FROM ghcr.io/lissy93/dashy:4.10.4@sha256:81813f4ed4fc18dd57e2e28658c0c7224177dfba976bfcdb276f353f497ee2e3
+FROM ghcr.io/lissy93/dashy:4.11.0@sha256:aa0fbcc63a3158f9a0ed52e312691e98f224d819312fe85637c1456a42c33100
 COPY --from=checked /app/services /app/services
 COPY --from=patched /app/dist /app/dist
 USER 1000:1000
